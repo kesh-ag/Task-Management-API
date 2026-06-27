@@ -13,14 +13,14 @@ class TaskStatus(str,Enum):
 
 class UserRole(str,Enum):
     admin="Admin"
-    employee="Employee"
+    member="Member"
 
 class UserRecord(SQLModel,table=True):
     __tablename__="Users"
     user_id: int | None=Field(default=None,primary_key=True)
     user_email:EmailStr=Field(unique=True,index=True)
     user_name: str|None=Field(default="Anonymous")
-    role: UserRole|None=Field(default=UserRole.employee)
+    role: UserRole|None=Field(default=UserRole.member)
     tasks: list["TaskRecord"] = Relationship(back_populates="employee",sa_relationship_kwargs={"cascade":"all,delete-orphan"})
 
 
