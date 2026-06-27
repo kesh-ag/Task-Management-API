@@ -1,8 +1,8 @@
-from sqlmodel import Session, create_engine
+from sqlmodel.ext.asyncio.session import AsyncSession
+from sqlalchemy.ext.asyncio import create_async_engine
 from .settings import DATABASE_URL
+engine = create_async_engine(DATABASE_URL)
 
-engine = create_engine(DATABASE_URL) 
-
-def get_session():
-    with Session(engine) as session:
-        yield session 
+async def get_session():
+    async with AsyncSession(engine) as session:
+        yield session
