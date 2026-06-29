@@ -3,7 +3,7 @@ from task_management.routes import router as task_router
 from core.database import engine 
 from task_management.models import Base
 
-print("Starting the FastAPI application...")
+print("Starting the FastAPI application:")
 app = FastAPI(
 title="Simple Task Management API",
 version="0.1.0"
