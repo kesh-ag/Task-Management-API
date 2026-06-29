@@ -1,5 +1,5 @@
-from sqlmodel import select
-from sqlmodel.ext.asyncio.session import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio.session import AsyncSession
 import logging
 from .models import TaskRecord, UserRecord
 
@@ -73,4 +73,27 @@ async def get_user_by_id(user_id:int,session:AsyncSession):
     except Exception as e:
         logger.error(f"Error fetching user: {e}")
         logger.exception("User fetching failed")
+        raise
+
+async def list_users(session:AsyncSession):
+    try:
+        statement=select(UserRecord)
+        result= await session.execute(statement)
+        return result.scalars().all()
+    except Exception as e:
+        logger.error(f"Error listing users: {e}")
+        logger.exception("User listing failed")
+        raise
+
+async def create_user(user:UserRecord,session:AsyncSession):
+    try:
+        session.add(user)
+        await session.commit()
+        await session.refresh(user)
+        logger.info(f"Created user with ID {user.user_id}: {user}")
+        return user
+    except Exception as e:
+        logger.error(f"Error creating user: {e}")
+        await session.rollback()
+        logger.exception("User creation failed")
         raise

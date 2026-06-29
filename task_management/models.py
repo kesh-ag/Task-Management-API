@@ -1,35 +1,42 @@
 from enum import Enum
-from pydantic import EmailStr
-from sqlalchemy import Column,DateTime,func
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Enum as SQLEnum, func
+from sqlalchemy.orm import declarative_base, relationship, Mapped, mapped_column
 from datetime import datetime
-from sqlmodel import Field, SQLModel,Relationship
-from typing import Optional
+from typing import Optional, List
+
+Base = declarative_base()
 
 
-class TaskStatus(str,Enum):
+class TaskStatus(str, Enum):
     pending = "Pending"
     in_progress = "In progress"
     completed = "Completed"
 
-class UserRole(str,Enum):
-    admin="Admin"
-    member="Member"
 
-class UserRecord(SQLModel,table=True):
-    __tablename__="Users"
-    user_id: int | None=Field(default=None,primary_key=True)
-    user_email:EmailStr=Field(unique=True,index=True)
-    user_name: str|None=Field(default="Anonymous")
-    role: UserRole|None=Field(default=UserRole.member)
-    tasks: list["TaskRecord"] = Relationship(back_populates="employee",sa_relationship_kwargs={"cascade":"all,delete-orphan"})
+class UserRole(str, Enum):
+    admin = "Admin"
+    member = "Member"
 
 
-class TaskRecord(SQLModel,table=True):
-    __tablename__="Tasks"
-    id: int|None= Field(default=None,primary_key=True)
-    title: str=Field(index=True)
-    description: str | None=Field(default="Blank")
-    status: TaskStatus=Field(index=True)
-    assigned_to: int|None=Field(foreign_key="Users.user_id")
-    created_at:datetime=Field(sa_column=Column(DateTime(timezone=True),server_default=func.now()))
-    employee: Optional["UserRecord"] = Relationship(back_populates="tasks")
+class UserRecord(Base):
+    __tablename__ = "Users"
+    
+    user_id: Mapped[int] = mapped_column(primary_key=True)
+    user_email: Mapped[str] = mapped_column(String, unique=True, index=True)
+    user_name: Mapped[str] = mapped_column(String, default="Anonymous")
+    role: Mapped[UserRole] = mapped_column(SQLEnum(UserRole), default=UserRole.member)
+    
+    tasks: Mapped[List["TaskRecord"]] = relationship("TaskRecord", back_populates="employee", cascade="all, delete-orphan")
+
+
+class TaskRecord(Base):
+    __tablename__ = "Tasks"
+    
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String, index=True)
+    description: Mapped[str] = mapped_column(String, default="Blank")
+    status: Mapped[TaskStatus] = mapped_column(SQLEnum(TaskStatus), index=True)
+    assigned_to: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("Users.user_id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    
+    employee: Mapped[Optional["UserRecord"]] = relationship("UserRecord", back_populates="tasks")
